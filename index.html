@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+      <title>FANS - 이벤트 신청 테스트</title>
+        <link rel="stylesheet" href="style.css" />
+        </head>
+        <body>
+
+        <div class="app-container">
+          <!-- 상단 FANS 헤더 -->
+            <header class="header">
+                <div class="header-title">이벤트 신청</div>
+                    <span class="badge-fans">FANS SIMULATOR</span>
+                      </header>
+
+                        <!-- 실시간 서버 시계 -->
+                          <div class="clock-bar">
+                              <div class="clock-label"><span class="live-dot"></span>기준 시각</div>
+                                  <div class="clock-time" id="liveClock">00분 00초 000ms</div>
+                                    </div>
+
+                                      <!-- 시뮬레이터 모드 설정 -->
+                                        <div class="control-panel">
+                                            <div class="control-row">
+                                                  <label>연습 모드</label>
+                                                        <div class="control-group">
+                                                                <select id="modeSelect" onchange="resetTimer()">
+                                                                          <option value="5sec">5초 카운트다운 연습</option>
+                                                                                    <option value="minute">매분 00초 정각 실전</option>
+                                                                                            </select>
+                                                                                                    <button class="btn-mini" onclick="resetTimer()">재시작</button>
+                                                                                                          </div>
+                                                                                                              </div>
+                                                                                                                  <div class="control-row">
+                                                                                                                        <label>경쟁률 (초당 유입)</label>
+                                                                                                                              <select id="difficultySelect">
+                                                                                                                                      <option value="800">보통 (초당 800명)</option>
+                                                                                                                                              <option value="2500" selected>치열함 (초당 2,500명)</option>
+                                                                                                                                                      <option value="6000">극악/컴백첫방 (초당 6,000명)</option>
+                                                                                                                                                            </select>
+                                                                                                                                                                </div>
+                                                                                                                                                                  </div>
+
+                                                                                                                                                                    <!-- 팬즈 이벤트 공지 본문 -->
+                                                                                                                                                                      <main class="event-content">
+                                                                                                                                                                          <span class="event-tag">공개방송 신청</span>
+                                                                                                                                                                              <h1 class="event-title">[사전녹화] MBC 쇼! 음악중심 참여 신청 안내 (선착순 300명)</h1>
+                                                                                                                                                                                  <div class="event-meta">
+                                                                                                                                                                                        <div>• 신청 기간 : <strong id="targetTimeText" class="highlight-pink">계산 중...</strong></div>
+                                                                                                                                                                                              <div>• 당첨 인원 : 선착순 300명 (예비 30명)</div>
+                                                                                                                                                                                                  </div>
+
+                                                                                                                                                                                                      <div class="info-box">
+                                                                                                                                                                                                            <strong>[신청 유의사항]</strong>
+                                                                                                                                                                                                                  • 본 페이지는 로그인 없이 반응 속도와 대기 순번을 테스트하는 시뮬레이터입니다.<br/>
+                                                                                                                                                                                                                        • 오픈 정각 이전에 버튼을 누를 경우 <b>부정 출발 패널티(1초 잠금)</b>가 적용됩니다.<br/>
+                                                                                                                                                                                                                              • 하단 <b>[신청하기]</b> 버튼이 활성화되는 즉시 클릭해 주세요.
+                                                                                                                                                                                                                                  </div>
+
+                                                                                                                                                                                                                                      <!-- 내 기록 히스토리 -->
+                                                                                                                                                                                                                                          <div class="history-section">
+                                                                                                                                                                                                                                                <div class="history-title">
+                                                                                                                                                                                                                                                        <span>최근 연습 기록 (최대 5회)</span>
+                                                                                                                                                                                                                                                                <span class="btn-clear" onclick="clearHistory()">기록 삭제</span>
+                                                                                                                                                                                                                                                                      </div>
+                                                                                                                                                                                                                                                                            <ul class="history-list" id="historyList">
+                                                                                                                                                                                                                                                                                    <li class="history-item empty">아직 신청 기록이 없습니다.</li>
+                                                                                                                                                                                                                                                                                          </ul>
+                                                                                                                                                                                                                                                                                              </div>
+                                                                                                                                                                                                                                                                                                </main>
+
+                                                                                                                                                                                                                                                                                                  <div class="bottom-bar">
+                                                                                                                                                                                                                                                                                                      <button id="applyBtn" class="btn-apply btn-wait" onclick="handleApplyClick()">신청 대기 중</button>
+                                                                                                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                                                                                                        </div>
+
+                                                                                                                                                                                                                                                                                                        <div class="modal-overlay" id="resultModal">
+                                                                                                                                                                                                                                                                                                          <div class="modal-card">
+                                                                                                                                                                                                                                                                                                              <div id="resultBadge" class="result-status status-win">당첨 안정권 (300명 이내)</div>
+                                                                                                                                                                                                                                                                                                                  <div class="result-rank-label">나의 대기열 순번</div>
+                                                                                                                                                                                                                                                                                                                      <div class="result-rank"><span id="resultRank">1</span>번째</div>
+
+                                                                                                                                                                                                                                                                                                                          <div class="result-detail-box">
+                                                                                                                                                                                                                                                                                                                                <div class="detail-row">
+                                                                                                                                                                                                                                                                                                                                        <span>신청 완료 시각</span>
+                                                                                                                                                                                                                                                                                                                                                <span id="resultExactTime">00분 00초 000ms</span>
+                                                                                                                                                                                                                                                                                                                                                      </div>
+                                                                                                                                                                                                                                                                                                                                                            <div class="detail-row">
+                                                                                                                                                                                                                                                                                                                                                                    <span>오픈 후 반응 속도</span>
+                                                                                                                                                                                                                                                                                                                                                                            <span id="resultDiffTime">+0.000초</span>
+                                                                                                                                                                                                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                                                                                                                                                                                                      </div>
+
+                                                                                                                                                                                                                                                                                                                                                                                          <button class="btn-retry" onclick="closeModalAndReset()">다시 도전하기</button>
+                                                                                                                                                                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                            </div>
+
+                                                                                                                                                                                                                                                                                                                                                                                            <script src="script.js"></script>
+                                                                                                                                                                                                                                                                                                                                                                                            </body>
+                                                                                                                                                                                                                                                                                                                                                                                            </html>
+                                                                                                                                                                                                                                                                                                                                                                                            
